@@ -1,18 +1,16 @@
-"""
-visuals.py - builds the HTML/SVG for each section of the app.
-
-Every function returns a self-contained HTML string (its own <style> block),
-so it renders the same in Streamlit (st.html) or in a plain browser.
-"""
+"""True Light Calendar - neon HTML/SVG for each section."""
 
 from __future__ import annotations
+
+from engine import (DREW_WEEKDAYS, TODAY_WEEKDAYS, DrewYear,
+                    moon_emoji)
+
+
 
 import math
 from datetime import date, timedelta
 from html import escape
 
-from calendar_engine import (DREW_WEEKDAYS, TODAY_WEEKDAYS, DrewYear,
-                             moon_emoji)
 
 # ---- palette: dark background, high-contrast neon ------------------------
 BG = "#05060f"
@@ -470,3 +468,5 @@ def thread_key() -> str:
 .dc.key .a {{ font-size:19px; font-weight:700; color:{CYAN}; }}
 </style>
 <div class="dc key">{rows}</div>"""
+
+
