@@ -23,6 +23,7 @@ from live import show_live
 from location import pick_place, tz_hours
 from printcal import show_downloads
 from sabbath import MODES as SAB_MODES
+from sabbath import SabbathRule
 from visuals import (BASE_CSS, BG, CYAN, compare_strip,
                      day_cards, events_table, hero,
                      month_grids, thread_key, year_wheel)
@@ -89,10 +90,12 @@ with st.expander("⚙️  SETTINGS", expanded=False):
                          "equinox (always spring)",
                 "nearest": "the new moon NEAREST the "
                            "spring equinox"}[x])
-    sab_mode = st.radio(
+    sab_pick = st.radio(
         "The Sabbath is…", list(SAB_MODES),
         format_func=lambda x: SAB_MODES[x],
-        help="Either way it runs sunset to sunset.")
+        help="Every way runs sunset to sunset.")
+
+sab_mode = SabbathRule(sab_pick, tz, lat, lon)
 
 
 def year_for(d: date):
