@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from engine import (DREW_WEEKDAYS, TODAY_WEEKDAYS, DrewYear,
                     moon_emoji)
+from sabbath import is_sabbath
 
 
 
@@ -80,7 +81,8 @@ def hero() -> str:
 # --------------------------------------------------------------------------
 # Today / selected-day dual card
 # --------------------------------------------------------------------------
-def day_cards(y: DrewYear, d: date) -> str:
+def day_cards(y: DrewYear, d: date,
+              sab_mode: str = "seventh") -> str:
     dd = y.by_date[d]
     m = y.months[dd.month - 1]
     hc = _half_color(dd.half)
@@ -90,6 +92,9 @@ def day_cards(y: DrewYear, d: date) -> str:
                  "EVENING": "EVENING STAR",
                  "INVISIBLE": "INVISIBLE · overshadowed by the sun"}[dd.venus]
     marks = "".join(f'<div class="mark orb">★ {escape(x)}</div>' for x in dd.marks)
+    if is_sabbath(dd, sab_mode):
+        marks = ('<div class="mark orb sab">✦ SABBATH · '
+                 'rest day, sunset to sunset</div>' + marks)
     day_of_year_greg = (d - date(d.year, 1, 1)).days + 1
     day_of_year_drew = (d - y.start).days + 1
     return f"""
@@ -106,6 +111,7 @@ def day_cards(y: DrewYear, d: date) -> str:
 .dc .card .row {{ font-size: 21px; margin-top:6px; }}
 .dc .card .pill {{ display:inline-block; padding:3px 12px; border-radius:999px;
    font-weight:700; font-size:18px; color:{BG}; margin-top:8px; }}
+.dc .mark.sab {{ background:{VIOLET}; box-shadow:0 0 14px {VIOLET}; }}
 .dc .mark {{ margin-top:10px; color:{BG}; background:{YELLOW}; border-radius:10px;
    padding:6px 10px; font-size:16px; font-weight:700; box-shadow:0 0 14px {YELLOW}88; }}
 </style>
@@ -173,7 +179,8 @@ def compare_strip(y: DrewYear) -> str:
 # --------------------------------------------------------------------------
 # Month grids: every cell = Drew day (big) + today's date (small)
 # --------------------------------------------------------------------------
-def month_grids(y: DrewYear, selected: date | None = None) -> str:
+def month_grids(y: DrewYear, selected: date | None = None,
+                sab_mode: str = "seventh") -> str:
     css = f"""
 <style>{BASE_CSS}
 .dc.months {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
@@ -196,6 +203,9 @@ def month_grids(y: DrewYear, selected: date | None = None) -> str:
 .dc .cell .mo {{ font-size:12px; line-height:1; }}
 .dc .cell.sun {{ border:1px solid {CYAN}99; }}
 .dc .cell.mk {{ border:2px solid {YELLOW}; box-shadow:0 0 10px {YELLOW}aa; }}
+.dc .cell.sab {{ border:2px solid {VIOLET}; box-shadow:0 0 10px {VIOLET}aa; }}
+.dc .cell .sb {{ font-size:10px; font-weight:900; color:{VIOLET}; line-height:1;
+   letter-spacing:.04em; }}
 .dc .cell.sel {{ outline:3px solid {WHITE}; outline-offset:1px; }}
 .dc .cell.jan1 {{ border:2px solid {ORANGE}; box-shadow:0 0 12px {ORANGE}; }}
 .dc .marks {{ margin-top:8px; font-size:16px; line-height:1.35; }}
@@ -218,6 +228,9 @@ def month_grids(y: DrewYear, selected: date | None = None) -> str:
             cls = ["cell"]
             if dd.weekday_drew == 1:
                 cls.append("sun")
+            sab = is_sabbath(dd, sab_mode)
+            if sab:
+                cls.append("sab")
             if dd.marks:
                 cls.append("mk")
                 marks_txt.append(
@@ -235,6 +248,7 @@ def month_grids(y: DrewYear, selected: date | None = None) -> str:
                 f'<div class="{" ".join(cls)}" style="background:{bg}" title="{escape(tip)}">'
                 f'<div class="dn" style="text-shadow:0 0 6px #000,0 0 2px #000">{dd.day}</div>'
                 f'<div class="gd" style="text-shadow:0 0 4px #000">{gd}</div>'
+                + ('<div class="sb">SABBATH</div>' if sab else '') +
                 f'<div class="mo">{moon_emoji(dd.moon_age) if dd.day in (1,) or (m.full_moon == dd.greg) else ""}</div>'
                 f'</div>')
         rng = f"{MONTHS[m.start.month-1]} {m.start.day} – {MONTHS[m.end.month-1]} {m.end.day}, {m.end.year}"
@@ -255,6 +269,7 @@ def month_grids(y: DrewYear, selected: date | None = None) -> str:
   <span class="glow-m" style="font-weight:700">small number</span> = today's date ·
   brighter blue cell = fuller moon ·
   <span style="color:{CYAN}">blue edge</span> = Sunday (Day 1) ·
+  <span style="color:{VIOLET};font-weight:700">violet</span> = Sabbath ·
   <span class="glow-y">yellow</span> = marked day ·
   <span style="color:{ORANGE}">orange</span> = Jan 1, the Fall
 </div>"""
