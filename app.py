@@ -22,6 +22,7 @@ from lightdays import light_html
 from live import show_live
 from location import pick_place, tz_hours
 from printcal import show_downloads
+from sabbath import MODES as SAB_MODES
 from visuals import (BASE_CSS, BG, CYAN, compare_strip,
                      day_cards, events_table, hero,
                      month_grids, thread_key, year_wheel)
@@ -88,6 +89,10 @@ with st.expander("⚙️  SETTINGS", expanded=False):
                          "equinox (always spring)",
                 "nearest": "the new moon NEAREST the "
                            "spring equinox"}[x])
+    sab_mode = st.radio(
+        "The Sabbath is…", list(SAB_MODES),
+        format_func=lambda x: SAB_MODES[x],
+        help="Either way it runs sunset to sunset.")
 
 
 def year_for(d: date):
@@ -96,7 +101,7 @@ def year_for(d: date):
 
 # ---- live sky ------------------------------------------
 st.markdown("## ◉ LIVE SKY · RIGHT NOW")
-show_live(tz, lat, lon, year_for)
+show_live(tz, lat, lon, year_for, sab_mode)
 
 now_local = datetime.now(timezone.utc) + timedelta(hours=tz)
 today = now_local.date()
@@ -109,7 +114,7 @@ picked = st.date_input(
 y_sel = get_year_for(picked, tz, rule, anchor)
 
 st.markdown("## ◉ THIS DAY, BOTH CALENDARS")
-st.html(day_cards(y_sel, picked))
+st.html(day_cards(y_sel, picked, sab_mode))
 
 st.markdown("## ◉ THE TWO YEARS")
 year_options = list(range(1902, 2099))
@@ -124,7 +129,7 @@ tabs = st.tabs(["🗓  MONTH BY MONTH", "🌀  YEAR WHEEL",
                 "🔥  OLD FEASTS", "⬇  SAVE / PRINT",
                 "📜  THE THREAD"])
 with tabs[0]:
-    st.html(month_grids(y, picked))
+    st.html(month_grids(y, picked, sab_mode))
 with tabs[1]:
     st.html(year_wheel(y, picked))
 with tabs[2]:
@@ -139,7 +144,8 @@ with tabs[4]:
     st.html(feasts_html(feast_year, tz, year_for))
 with tabs[5]:
     show_downloads(y, tz, today,
-                   f"{year_label}|{tz}|{rule}|{anchor}")
+                   f"{year_label}|{tz}|{rule}|{anchor}",
+                   sab_mode)
 with tabs[6]:
     st.html(thread_key())
     st.caption(
