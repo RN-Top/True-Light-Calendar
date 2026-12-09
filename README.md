@@ -59,6 +59,13 @@ Live app: https://true-light-calendar.streamlit.app/
   - this year's date in both calendars
   - how solid the link is: WELL RECORDED,
     LIKELY / PARTLY, or DEBATED
+- **Sabbath**: shown in violet everywhere: the day
+  card, month grids, printed calendars, and the live
+  sky (countdown to when it begins at sunset, or "NOW"
+  with when it ends). Pick how it's counted in Settings:
+  - Day 7 of the week (Saturday), since Sunday is Day 1
+  - Moon Sabbath: days 8, 15, 22, 29 of each moon month
+  Either way it runs sunset to sunset.
 - **Save / print**: download any True Light month as a
   wall calendar:
   - 📱 a tall, dark neon picture to save on a phone
@@ -95,6 +102,7 @@ Live app: https://true-light-calendar.streamlit.app/
 - **Use my location** on/off switch. Off = times show
   for Greenwich, England (UTC) and nothing about where
   you are is used.
+- How the Sabbath is counted (Day 7, or moon Sabbath)
 - Month starts on the dark new moon or the first sliver
 - Month 1 = first new moon *after* the spring equinox,
   or the one *nearest* it
@@ -111,6 +119,7 @@ Live app: https://true-light-calendar.streamlit.app/
 | `lightdays.py` | Light days: solstices, Celtic days, full moons, eclipses |
 | `holidays.py` | Old feasts: holidays and their older roots |
 | `location.py` | Automatic location, town search, on/off switch |
+| `sabbath.py` | Which days are Sabbath, and when it starts and ends |
 | `printcal.py` | Printable / saveable month calendars (PNG, PDF) |
 | `requirements.txt` | `streamlit>=1.42`, `pillow>=10.1`, `tzdata` |
 
