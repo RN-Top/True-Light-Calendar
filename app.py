@@ -6,7 +6,8 @@ today's calendar, plus the live sky, old feasts and
 light days.
 
 Files: app.py, engine.py, visuals.py, sky.py, live.py,
-holidays.py, lightdays.py, requirements.txt
+holidays.py, lightdays.py, location.py,
+printcal.py, requirements.txt
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ from engine import drew_year, drew_year_for
 from holidays import feasts_html
 from lightdays import light_html
 from live import show_live
+from location import pick_place, tz_hours
+from printcal import show_downloads
 from visuals import (BASE_CSS, BG, CYAN, compare_strip,
                      day_cards, events_table, hero,
                      month_grids, thread_key, year_wheel)
@@ -62,14 +65,15 @@ def get_year_for(d: date, tz: float, rule: str,
 
 st.html(hero())
 
+# ---- location (automatic, can be turned off) ----------
+place = pick_place()
+lat, lon = place["lat"], place["lon"]
+tz = tz_hours(place["zone"])
+
 # ---- settings ------------------------------------------
 with st.expander("⚙️  SETTINGS", expanded=False):
     c1, c2 = st.columns(2)
     with c1:
-        tz = st.number_input(
-            "Your time zone (hours from UTC)",
-            -12.0, 14.0, -5.0, 0.5,
-            help="Naples, FL = -5 in winter, -4 in summer")
         rule = st.radio(
             "A month starts on…", ["new", "crescent"],
             format_func=lambda x: {
@@ -84,14 +88,6 @@ with st.expander("⚙️  SETTINGS", expanded=False):
                          "equinox (always spring)",
                 "nearest": "the new moon NEAREST the "
                            "spring equinox"}[x])
-        lat = st.number_input(
-            "Your latitude (north +)", -90.0, 90.0,
-            26.142, 0.01, format="%.3f",
-            help="Naples, FL = 26.142")
-        lon = st.number_input(
-            "Your longitude (east +, west -)",
-            -180.0, 180.0, -81.795, 0.01, format="%.3f",
-            help="Naples, FL = -81.795")
 
 
 def year_for(d: date):
@@ -125,7 +121,8 @@ st.html(compare_strip(y))
 
 tabs = st.tabs(["🗓  MONTH BY MONTH", "🌀  YEAR WHEEL",
                 "★  KEY DAYS", "✺  LIGHT DAYS",
-                "🔥  OLD FEASTS", "📜  THE THREAD"])
+                "🔥  OLD FEASTS", "⬇  SAVE / PRINT",
+                "📜  THE THREAD"])
 with tabs[0]:
     st.html(month_grids(y, picked))
 with tabs[1]:
@@ -141,6 +138,9 @@ with tabs[4]:
         key="feast_year")
     st.html(feasts_html(feast_year, tz, year_for))
 with tabs[5]:
+    show_downloads(y, tz, today,
+                   f"{year_label}|{tz}|{rule}|{anchor}")
+with tabs[6]:
     st.html(thread_key())
     st.caption(
         "This is a visual of the model in the Nov 12, "
