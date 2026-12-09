@@ -14,6 +14,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import sky
+from sabbath import sabbath_now
 from engine import (DREW_WEEKDAYS, full_moons_between,
                     new_moons_between, season_utc,
                     venus_elongation, venus_state)
@@ -61,7 +62,8 @@ def _sky_state(alt: float) -> tuple[str, str]:
 
 
 def live_data(now: datetime, tz: float, lat: float,
-              lon: float, year_for) -> dict:
+              lon: float, year_for,
+              sab_mode: str = "seventh") -> dict:
     """Everything the live panel shows, for this moment."""
     loc = now + timedelta(hours=tz)
     today = loc.date()
@@ -107,7 +109,9 @@ def live_data(now: datetime, tz: float, lat: float,
     season_name, season_t = _next_season(now)
 
     el = venus_elongation(now)
+    sab = sabbath_now(now, tz, lat, lon, year_for, sab_mode)
     return {
+        "sab": sab,
         "now": now, "tz": tz, "loc": loc,
         "lit": lit, "waxing": waxing, "diff": diff,
         "phase": sky.phase_name(diff),
@@ -163,6 +167,19 @@ def moon_svg(lit: float, waxing: bool, size: int = 220) -> str:
 def _row(label: str, value: str, color: str = WHITE) -> str:
     return (f'<div class="lrow"><span class="lk">{label}</span>'
             f'<b style="color:{color}">{value}</b></div>')
+
+
+def _sab_row(d: dict) -> str:
+    sb = d["sab"]
+    tz = d["tz"]
+    if sb["on"]:
+        return _row("Sabbath", "NOW · ends " +
+                    _clock(sb["end"], tz), VIOLET)
+    if sb["start"] is None:
+        return _row("Sabbath", "—")
+    st_loc = sb["start"] + timedelta(hours=tz)
+    return _row("Next Sabbath", st_loc.strftime("%a ")
+                + _clock(sb["start"], tz), VIOLET)
 
 
 def sky_cards(d: dict) -> str:
@@ -249,6 +266,7 @@ def sky_cards(d: dict) -> str:
   {_row("Week", DREW_WEEKDAYS[dd.weekday_drew - 1], CYAN)}
   {_row("Half", "SPRING ↑" if dd.half == "SPRING"
         else "FALL ↓", LIME if dd.half == "SPRING" else ORANGE)}
+  {_sab_row(d)}
   {_row("Next month", f"Month {nm.number} · "
         f"{nm.start.strftime('%b %d')}")}
   {_row("Spring New Year", d['new_year'].strftime('%b %d, %Y'),
@@ -269,6 +287,11 @@ def ticker_html(d: dict) -> str:
         (d["season"], d["season_t"], LIME),
         ("SPRING NEW YEAR", d["new_year_utc"], LIME),
     ]
+    sb = d["sab"]
+    if sb["on"]:
+        items.append(("SABBATH ENDS", sb["end"], VIOLET))
+    elif sb["start"] is not None:
+        items.append(("SABBATH BEGINS", sb["start"], VIOLET))
     data = [{"n": n, "t": _ms(t), "c": c}
             for n, t, c in items if t is not None]
     data.sort(key=lambda x: x["t"])
@@ -337,10 +360,12 @@ setInterval(tick, 1000);
 
 
 @st.fragment(run_every=60)
-def show_live(tz: float, lat: float, lon: float, year_for):
+def show_live(tz: float, lat: float, lon: float, year_for,
+              sab_mode: str = "seventh"):
     """Draws the live panel; reruns by itself each minute."""
-    d = live_data(sky.utc_now(), tz, lat, lon, year_for)
-    components.html(ticker_html(d), height=520)
+    d = live_data(sky.utc_now(), tz, lat, lon, year_for,
+                  sab_mode)
+    components.html(ticker_html(d), height=570)
     st.html(sky_cards(d))
     st.caption("Updates every minute. Clock and countdowns "
                "tick every second. Moon and sun are worked "
