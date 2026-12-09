@@ -1,10 +1,10 @@
 """True Light Calendar - the Sabbath.
 
-Two ways to count it (pick in Settings):
-  "seventh" - Day 7 of the True Light week
-              (Saturday), since Sunday is Day 1.
+It goes with the moon (the default):
   "lunar"   - days 8, 15, 22 and 29 of each moon
-              month (the "lunar Sabbath" reading).
+              month, counted from the new moon.
+Other choice in Settings:
+  "seventh" - Day 7 of the weekday week (Saturday).
 Either way it runs from sunset the evening before
 to sunset on the day itself.
 """
@@ -16,14 +16,14 @@ from datetime import date, datetime, timedelta
 import sky
 
 MODES = {
-    "seventh": "Day 7 of the week (Saturday)",
-    "lunar": "Moon Sabbath: days 8, 15, 22, 29 of "
+    "lunar": "With the moon: days 8, 15, 22, 29 of "
              "each moon month",
+    "seventh": "Saturday (weekday count)",
 }
 LUNAR_DAYS = (8, 15, 22, 29)
 
 
-def is_sabbath(dd, mode: str = "seventh") -> bool:
+def is_sabbath(dd, mode: str = "lunar") -> bool:
     """True if this True Light day is a Sabbath."""
     if dd is None:
         return False
