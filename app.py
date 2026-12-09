@@ -55,7 +55,8 @@ canvas{width:100%;height:auto;aspect-ratio:920/1060;touch-action:none;cursor:gra
 
 PART_2 = """<script>
 const cv=document.getElementById('engine'),ctx=cv.getContext('2d'),W=920,H=1060,CX=460,CY=440;
-function rsz(){const d=Math.min(window.devicePixelRatio||1,2.5);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+function rsz(){const d=Math.min(window.devicePixelRatio||1,2.5);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+}
 rsz();window.addEventListener('resize',rsz);
 const N42=["1. Abraham","2. Isaac","3. Jacob","4. Judah","5. Perez","6. Hezron","7. Ram","8. Amminadab","9. Nahshon","10. Salmon","11. Boaz","12. Obed","13. Jesse","14. DAVID (14)","15. Solomon","16. Rehoboam","17. Abijah","18. Asa","19. Jehoshaphat","20. Joram","21. Uzziah","22. Jotham","23. Ahaz","24. Hezekiah","25. Manasseh","26. Amon","27. Josiah","28. EXILE / JECONIAH","29. Shealtiel","30. Zerubbabel","31. Abiud","32. Eliakim","33. Azor","34. Zadok","35. Achim","36. Eliud","37. Eleazar","38. Matthan","39. Jacob","40. Joseph (egennesen stops)","41. MARY (14th Bridge)","42. JESUS CHRIST (Fullness)"];
 let mode='drag',prog=40.5/42,vel=0,tProg=null,drag=false,dPos=null,mDist=0,lAng=null,oRot=0;
@@ -129,7 +130,28 @@ function render(){
   gear(CX,CY,290,232,17,7.5,iRot,br?'#7dd3fc':'#c98a4b','#08101f','#132645');
   for(let r=1;r<=17;r++){const a=iRot+((r-1)/17)*Math.PI*2,rx=CX+262*Math.cos(a),ry=CY+262*Math.sin(a);ctx.beginPath();ctx.arc(rx,ry,r===aRow?9.5:6,0,Math.PI*2);ctx.fillStyle=r<=aRow?(br?'#38bdf8':'#d99b52'):'#1b2840';ctx.fill();ctx.fillStyle=r<=aRow?'#050811':'#7b8fb2';ctx.font='bold 9.5px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(r),rx,ry);}
   const vp=62+Math.sin(prog*Math.PI*2)*8;[-vp,vp].forEach(dx=>{ctx.beginPath();ctx.arc(CX+dx,CY,140,0,Math.PI*2);ctx.strokeStyle=br?'rgba(255,223,115,.65)':'rgba(217,155,82,.28)';ctx.lineWidth=br?2.2:1.5;ctx.stroke();});
-  if(br){ctx.beginPath();ctx.moveTo(aPos[0],aPos[1]);ctx.lineTo(CX,CY-180);ctx.strokeStyle='#ffdf73';ctx.lineWidth=3;ctx.stroke();}
+  if(br){
+    ctx.save();
+    const isLock = gIdx === 42 && nLit >= 150;
+    ctx.shadowColor = isLock ? '#ffffff' : '#7dd3fc';
+    ctx.shadowBlur = isLock ? 24 : 14;
+    const bg = ctx.createLinearGradient(aPos[0], aPos[1], CX, CY-180);
+    bg.addColorStop(0, '#ffdf73'); bg.addColorStop(1, '#7dd3fc');
+    ctx.strokeStyle = bg; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(aPos[0], aPos[1]); ctx.lineTo(CX, CY-180); ctx.stroke();
+
+    if(isLock) {
+      ctx.beginPath(); ctx.moveTo(CX, CY-200); ctx.lineTo(CX, CY-450);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.stroke();
+
+      const bl = ctx.createRadialGradient(CX, CY-410, 5, CX, CY-410, 110);
+      bl.addColorStop(0, 'rgba(255,255,255,.9)');
+      bl.addColorStop(0.3, 'rgba(255,223,115,.6)');
+      bl.addColorStop(1, 'rgba(255,223,115,0)');
+      ctx.fillStyle = bl; ctx.beginPath(); ctx.arc(CX, CY-410, 110, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
   const ay=CY-180,by=CY+150,th=by-ay,hb=th/Math.sqrt(3),rows=[];
   for(let r=0;r<17;r++){const f=r/16,y=ay+f*th,pts=[];for(let c=0;c<=r;c++)pts.push([r===0?CX:CX-f*hb+2*f*hb*(c/r),y]);rows.push(pts);}
   ctx.save();ctx.beginPath();ctx.moveTo(rows[0][0][0],rows[0][0][1]);ctx.lineTo(rows[16][0][0],rows[16][0][1]);ctx.lineTo(rows[16][16][0],rows[16][16][1]);ctx.closePath();
