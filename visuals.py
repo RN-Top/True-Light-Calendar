@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from engine import (DREW_WEEKDAYS, TODAY_WEEKDAYS, DrewYear,
                     moon_emoji)
-from sabbath import is_sabbath
+from sabbath import sabbath_label
 
 
 
@@ -82,7 +82,7 @@ def hero() -> str:
 # Today / selected-day dual card
 # --------------------------------------------------------------------------
 def day_cards(y: DrewYear, d: date,
-              sab_mode: str = "seventh") -> str:
+              sab_mode="quarters") -> str:
     dd = y.by_date[d]
     m = y.months[dd.month - 1]
     hc = _half_color(dd.half)
@@ -92,9 +92,12 @@ def day_cards(y: DrewYear, d: date,
                  "EVENING": "EVENING STAR",
                  "INVISIBLE": "INVISIBLE · overshadowed by the sun"}[dd.venus]
     marks = "".join(f'<div class="mark orb">★ {escape(x)}</div>' for x in dd.marks)
-    if is_sabbath(dd, sab_mode):
-        marks = ('<div class="mark orb sab">✦ SABBATH · '
-                 'rest day, sunset to sunset</div>' + marks)
+    sab_txt = sabbath_label(dd, sab_mode)
+    if sab_txt:
+        ex = getattr(sab_mode, "exact", lambda _d: "")(dd)
+        ex = f" · exact {ex}" if ex else ""
+        marks = (f'<div class="mark orb sab">✦ {escape(sab_txt)}'
+                 f'{escape(ex)} · sunset to sunset</div>' + marks)
     day_of_year_greg = (d - date(d.year, 1, 1)).days + 1
     day_of_year_drew = (d - y.start).days + 1
     return f"""
@@ -180,7 +183,7 @@ def compare_strip(y: DrewYear) -> str:
 # Month grids: every cell = Drew day (big) + today's date (small)
 # --------------------------------------------------------------------------
 def month_grids(y: DrewYear, selected: date | None = None,
-                sab_mode: str = "seventh") -> str:
+                sab_mode="quarters") -> str:
     css = f"""
 <style>{BASE_CSS}
 .dc.months {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
@@ -228,14 +231,17 @@ def month_grids(y: DrewYear, selected: date | None = None,
             cls = ["cell"]
             if dd.weekday_drew == 1:
                 cls.append("sun")
-            sab = is_sabbath(dd, sab_mode)
+            sab_txt = sabbath_label(dd, sab_mode)
+            sab = bool(sab_txt)
+            day_marks = ([sab_txt] if sab else []) + list(dd.marks)
             if sab:
                 cls.append("sab")
             if dd.marks:
                 cls.append("mk")
+            if day_marks:
                 marks_txt.append(
                     f'<b>Day {dd.day}</b> ({MONTHS[dd.greg.month-1]} {dd.greg.day}): '
-                    + " · ".join(escape(x) for x in dd.marks))
+                    + " · ".join(escape(x) for x in day_marks))
             if dd.greg.month == 1 and dd.greg.day == 1:
                 cls.append("jan1")
             if selected and dd.greg == selected:
