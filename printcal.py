@@ -15,6 +15,7 @@ from datetime import timedelta
 from PIL import Image, ImageDraw, ImageFont
 
 from engine import SYNODIC
+from sabbath import is_sabbath
 
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
        "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -27,14 +28,16 @@ THEMES = {
               "main": "#00f0ff", "today": "#ff2bd6",
               "spring": "#b6ff00", "fall": "#ff8a00",
               "mark": "#ffe600", "moon": "#fff6c8",
-              "moon_dark": "#1a1d38"},
+              "moon_dark": "#1a1d38",
+              "sab": "#a78bff", "sab_bg": "#171338"},
     "print": {"size": (1650, 1275), "bg": "#ffffff",
               "panel": "#ffffff", "line": "#9aa0b8",
               "text": "#05060f", "dim": "#5a6080",
               "main": "#006b80", "today": "#a0157f",
               "spring": "#3d7a00", "fall": "#b35c00",
               "mark": "#7a5a00", "moon": "#f2e6a0",
-              "moon_dark": "#3a3f5e"},
+              "moon_dark": "#3a3f5e",
+              "sab": "#5b3fb0", "sab_bg": "#efe9ff"},
 }
 
 
@@ -105,7 +108,8 @@ def _marks_by_date(y, extra) -> dict:
 
 
 def draw_month(y, month_no: int, style: str = "phone",
-               extra=(), today=None) -> Image.Image:
+               extra=(), today=None,
+               sab_mode: str = "seventh") -> Image.Image:
     """Picture of one True Light month."""
     t = THEMES[style]
     W, H = t["size"]
@@ -178,6 +182,10 @@ def draw_month(y, month_no: int, style: str = "phone",
         r, c = divmod(k, 7)
         x0 = gx0 + c * cw
         y0 = gy + r * ch
+        sab = is_sabbath(day, sab_mode)
+        if sab:
+            dr.rectangle([x0 + 2, y0 + 2, x0 + cw - 2,
+                          y0 + ch - 2], fill=t["sab_bg"])
         if today is not None and day.greg == today:
             dr.rectangle([x0 + 3, y0 + 3, x0 + cw - 3,
                           y0 + ch - 3], outline=t["today"],
@@ -202,18 +210,21 @@ def draw_month(y, month_no: int, style: str = "phone",
         room = ch - (ty - y0) - 6
         n_lines = max(1, int(room // (tiny + 4)))
         lines = []
+        if sab:
+            lines.append("SABBATH")
         for title in marks.get(g, []):
             lines += _wrap(title, tiny, cw - 16, 3)
         for ln in lines[:n_lines]:
-            _text(dr, (x0 + 8, ty), ln, tiny, t["mark"],
-                  True)
+            col = t["sab"] if ln == "SABBATH" else t["mark"]
+            _text(dr, (x0 + 8, ty), ln, tiny, col, True)
             ty += tiny + 4
 
     # ---- footer -------------------------------------
     fy = gy + rows * ch + (30 if phone else 16)
     _text(dr, (W / 2, fy),
           "Big number = True Light day   ·   "
-          "Small = today's date   ·   Week starts Sunday",
+          "Small = today's date   ·   Sunday = Day 1   ·   "
+          "Violet = Sabbath",
           26 if phone else 20, t["dim"], False, "mt")
     _text(dr, (W / 2, fy + (44 if phone else 28)),
           "A visual of Drew's True Light model, not a "
@@ -253,23 +264,24 @@ def month_label(m) -> str:
             f"{MON[e.month - 1]} {e.day})")
 
 
-def show_downloads(y, tz: float, today, key: str):
+def show_downloads(y, tz: float, today, key: str,
+                   sab_mode: str = "seventh"):
     """The SAVE / PRINT tab (needs streamlit)."""
     import streamlit as st
 
     @st.cache_data(show_spinner="Drawing the calendar...")
-    def _png(k, month_no, _y, _tz, _today):
+    def _png(k, month_no, _y, _tz, _today, _sm):
         img = draw_month(_y, month_no, "phone",
-                         light_marks(_y, _tz), _today)
+                         light_marks(_y, _tz), _today, _sm)
         return png_bytes(img)
 
     @st.cache_data(show_spinner="Making the PDF...")
-    def _pdf(k, month_no, _y, _tz, _today):
+    def _pdf(k, month_no, _y, _tz, _today, _sm):
         ex = light_marks(_y, _tz)
         nums = ([month_no] if month_no else
                 [m.number for m in _y.months])
-        pages = [draw_month(_y, n, "print", ex, _today)
-                 for n in nums]
+        pages = [draw_month(_y, n, "print", ex, _today,
+                            _sm) for n in nums]
         return pdf_bytes(pages)
 
     labels = [month_label(m) for m in y.months]
@@ -280,8 +292,8 @@ def show_downloads(y, tz: float, today, key: str):
     pick = st.selectbox("Which True Light month?", labels,
                         index=start, key="dl_month")
     n = labels.index(pick) + 1
-    k = f"{key}|{today}"
-    png = _png(k, n, y, tz, today)
+    k = f"{key}|{today}|{sab_mode}"
+    png = _png(k, n, y, tz, today, sab_mode)
     name = f"true-light-{y.label}-month-{n}"
     c1, c2 = st.columns(2)
     with c1:
@@ -290,13 +302,13 @@ def show_downloads(y, tz: float, today, key: str):
                            use_container_width=True)
     with c2:
         st.download_button("🖨  PRINT THIS MONTH (PDF)",
-                           _pdf(k, n, y, tz, today),
+                           _pdf(k, n, y, tz, today, sab_mode),
                            f"{name}.pdf", "application/pdf",
                            use_container_width=True)
     st.download_button(
         f"🖨  WHOLE TRUE LIGHT YEAR {y.label} "
         f"(PDF, {len(y.months)} pages)",
-        _pdf(k, 0, y, tz, today),
+        _pdf(k, 0, y, tz, today, sab_mode),
         f"true-light-{y.label}-year.pdf",
         "application/pdf", use_container_width=True)
     st.caption("On a phone: tap SAVE FOR PHONE, open the "
