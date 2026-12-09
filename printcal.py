@@ -15,7 +15,7 @@ from datetime import timedelta
 from PIL import Image, ImageDraw, ImageFont
 
 from engine import SYNODIC
-from sabbath import is_sabbath
+from sabbath import sabbath_label
 
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
        "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -109,7 +109,7 @@ def _marks_by_date(y, extra) -> dict:
 
 def draw_month(y, month_no: int, style: str = "phone",
                extra=(), today=None,
-               sab_mode: str = "seventh") -> Image.Image:
+               sab_mode="quarters") -> Image.Image:
     """Picture of one True Light month."""
     t = THEMES[style]
     W, H = t["size"]
@@ -182,7 +182,8 @@ def draw_month(y, month_no: int, style: str = "phone",
         r, c = divmod(k, 7)
         x0 = gx0 + c * cw
         y0 = gy + r * ch
-        sab = is_sabbath(day, sab_mode)
+        sab_txt = sabbath_label(day, sab_mode)
+        sab = bool(sab_txt)
         if sab:
             dr.rectangle([x0 + 2, y0 + 2, x0 + cw - 2,
                           y0 + ch - 2], fill=t["sab_bg"])
@@ -210,12 +211,15 @@ def draw_month(y, month_no: int, style: str = "phone",
         room = ch - (ty - y0) - 6
         n_lines = max(1, int(room // (tiny + 4)))
         lines = []
+        n_sab = 0
         if sab:
-            lines.append("SABBATH")
+            sl = _wrap(sab_txt, tiny, cw - 16, 3)
+            lines += sl
+            n_sab = len(sl)
         for title in marks.get(g, []):
             lines += _wrap(title, tiny, cw - 16, 3)
-        for ln in lines[:n_lines]:
-            col = t["sab"] if ln == "SABBATH" else t["mark"]
+        for i, ln in enumerate(lines[:n_lines]):
+            col = t["sab"] if i < n_sab else t["mark"]
             _text(dr, (x0 + 8, ty), ln, tiny, col, True)
             ty += tiny + 4
 
@@ -265,7 +269,7 @@ def month_label(m) -> str:
 
 
 def show_downloads(y, tz: float, today, key: str,
-                   sab_mode: str = "seventh"):
+                   sab_mode="quarters"):
     """The SAVE / PRINT tab (needs streamlit)."""
     import streamlit as st
 
