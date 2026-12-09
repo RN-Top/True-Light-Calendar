@@ -59,6 +59,14 @@ Live app: https://true-light-calendar.streamlit.app/
   - this year's date in both calendars
   - how solid the link is: WELL RECORDED,
     LIKELY / PARTLY, or DEBATED
+- **Save / print**: download any True Light month as a
+  wall calendar:
+  - 📱 a tall, dark neon picture to save on a phone
+  - 🖨 a white PDF page to print
+  - 🖨 the whole True Light year as one PDF, a page a
+    month
+  Each day shows the True Light day, today's date, the
+  moon drawn to scale, and key and light days.
 - **The thread**: each line from the thread and how the
   app shows it.
 
@@ -79,9 +87,14 @@ Live app: https://true-light-calendar.streamlit.app/
 
 ## Settings
 
-- Time zone (default -5, Naples FL in winter)
-- Latitude and longitude (default Naples, FL) for the
-  live sky, rise and set times
+- **Location (automatic)**: the time zone is read from
+  the visitor's phone or computer, so nobody has to
+  type numbers. Summer time switches by itself.
+- Type a town for exact sunrise, sunset and moonrise
+  (free Open-Meteo place search, no account).
+- **Use my location** on/off switch. Off = times show
+  for Greenwich, England (UTC) and nothing about where
+  you are is used.
 - Month starts on the dark new moon or the first sliver
 - Month 1 = first new moon *after* the spring equinox,
   or the one *nearest* it
@@ -97,7 +110,9 @@ Live app: https://true-light-calendar.streamlit.app/
 | `live.py` | The live sky panel (ticks every second, refreshes every minute) |
 | `lightdays.py` | Light days: solstices, Celtic days, full moons, eclipses |
 | `holidays.py` | Old feasts: holidays and their older roots |
-| `requirements.txt` | `streamlit>=1.37` |
+| `location.py` | Automatic location, town search, on/off switch |
+| `printcal.py` | Printable / saveable month calendars (PNG, PDF) |
+| `requirements.txt` | `streamlit>=1.42`, `pillow>=10.1`, `tzdata` |
 
 ## Run it
 
