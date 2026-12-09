@@ -59,13 +59,16 @@ Live app: https://true-light-calendar.streamlit.app/
   - this year's date in both calendars
   - how solid the link is: WELL RECORDED,
     LIKELY / PARTLY, or DEBATED
-- **Sabbath**: shown in violet everywhere: the day
-  card, month grids, printed calendars, and the live
-  sky (countdown to when it begins at sunset, or "NOW"
-  with when it ends). Pick how it's counted in Settings:
-  - Day 7 of the week (Saturday), since Sunday is Day 1
-  - Moon Sabbath: days 8, 15, 22, 29 of each moon month
-  Either way it runs sunset to sunset.
+- **Sabbath**: goes with the real moon by default. A
+  Sabbath is the sunset-to-sunset day holding the exact
+  moment of each moon quarter: NEW MOON, FIRST QUARTER,
+  FULL MOON, LAST QUARTER. Quarters are about 7.4 days
+  apart (29.53 / 4), so gaps run 6, 7 or 8 days; they
+  are worked out from the sky, not counted. Shown in
+  violet on the day card, month grids, printed
+  calendars and the live sky (with countdowns).
+  Other choices in Settings: counted days 8/15/22/29,
+  or Saturday.
 - **Save / print**: download any True Light month as a
   wall calendar:
   - 📱 a tall, dark neon picture to save on a phone
@@ -102,7 +105,8 @@ Live app: https://true-light-calendar.streamlit.app/
 - **Use my location** on/off switch. Off = times show
   for Greenwich, England (UTC) and nothing about where
   you are is used.
-- How the Sabbath is counted (Day 7, or moon Sabbath)
+- How the Sabbath is found (exact moon quarters,
+  counted moon days, or Saturday)
 - Month starts on the dark new moon or the first sliver
 - Month 1 = first new moon *after* the spring equinox,
   or the one *nearest* it
@@ -119,6 +123,7 @@ Live app: https://true-light-calendar.streamlit.app/
 | `lightdays.py` | Light days: solstices, Celtic days, full moons, eclipses |
 | `holidays.py` | Old feasts: holidays and their older roots |
 | `location.py` | Automatic location, town search, on/off switch |
+| `moonphases.py` | Exact times of new moon, quarters, full moon |
 | `sabbath.py` | Which days are Sabbath, and when it starts and ends |
 | `printcal.py` | Printable / saveable month calendars (PNG, PDF) |
 | `requirements.txt` | `streamlit>=1.42`, `pillow>=10.1`, `tzdata` |
